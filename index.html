@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Capital Clicker - Stock & Empire</title>
+  <title>Clikiw</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -889,6 +889,192 @@
 
     // Pastikan tombol yang dirender oleh script.js lama tidak menimpa kartu ini
     setInterval(syncCareerRealtime, 100);
+  })();
+
+    // ==========================================
+  // FINAL POLISH: ANTI-BLINK FIX & WEB AUDIO SOUND EFFECTS
+  // ==========================================
+  (function initFinalPolishAndAudio() {
+    // 1. CSS Anti-Blink & Anti-Tap-Flash
+    const styleFix = document.createElement("style");
+    styleFix.textContent = `
+      * {
+        -webkit-tap-highlight-color: transparent !important;
+        user-select: none;
+      }
+      input, code {
+        user-select: text;
+      }
+      #click-level-badge, #x5-trigger-btn, #x5-badge-ui, #rt-job-btn, #rt-job-bar {
+        transition: none !important;
+      }
+    `;
+    document.head.appendChild(styleFix);
+
+    // 2. Web Audio API Synthesizer (100% Tanpa File Audio Eksternal)
+    let audioCtx = null;
+    let soundMuted = localStorage.getItem("clikiw_sound_muted") === "1";
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, type, duration, vol = 0.12, delay = 0) {
+      if (soundMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+      gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + duration);
+    }
+
+    const SFX = {
+      tap(is5x) {
+        if (is5x) {
+          playTone(780, "triangle", 0.08, 0.11, 0);
+          playTone(1180, "sine", 0.11, 0.09, 0.03);
+        } else {
+          playTone(540 + Math.random() * 80, "sine", 0.07, 0.09, 0);
+        }
+      },
+      uiClick() {
+        playTone(420, "sine", 0.045, 0.05, 0);
+      },
+      buy() {
+        playTone(523.25, "triangle", 0.09, 0.12, 0);
+        playTone(659.25, "triangle", 0.14, 0.12, 0.07);
+      },
+      sell() {
+        playTone(659.25, "sine", 0.08, 0.12, 0);
+        playTone(880, "sine", 0.16, 0.13, 0.06);
+      },
+      levelUp() {
+        playTone(440, "triangle", 0.1, 0.13, 0);
+        playTone(554.37, "triangle", 0.1, 0.13, 0.08);
+        playTone(659.25, "triangle", 0.1, 0.13, 0.16);
+        playTone(880, "triangle", 0.25, 0.15, 0.24);
+      },
+      powerUp() {
+        playTone(360, "sawtooth", 0.08, 0.08, 0);
+        playTone(540, "sawtooth", 0.08, 0.08, 0.06);
+        playTone(720, "sawtooth", 0.12, 0.09, 0.12);
+        playTone(1080, "sine", 0.22, 0.12, 0.18);
+      }
+    };
+
+    // Tambahkan tombol Mute/Unmute di Pengaturan Tab Profile
+    const settingsCards = document.querySelectorAll("#tab-profile .card");
+    const lastProfileCard = settingsCards[settingsCards.length - 1];
+    if (lastProfileCard && !document.getElementById("btn-toggle-sfx")) {
+      const div = document.createElement("div");
+      div.className = "divider";
+      const row = document.createElement("div");
+      row.className = "setting-row";
+      row.innerHTML = `
+        <div>
+          <strong>Efek Suara (SFX)</strong>
+          <p class="label-muted text-xs">Suara klik, transaksi saham, & promosi jabatan</p>
+        </div>
+        <button id="btn-toggle-sfx" class="btn btn-outline">${soundMuted ? "Mati" : "Aktif"}</button>
+      `;
+      lastProfileCard.appendChild(div);
+      lastProfileCard.appendChild(row);
+
+      document.getElementById("btn-toggle-sfx").addEventListener("click", (e) => {
+        soundMuted = !soundMuted;
+        localStorage.setItem("clikiw_sound_muted", soundMuted ? "1" : "0");
+        e.target.textContent = soundMuted ? "Mati" : "Aktif";
+        if (!soundMuted) SFX.uiClick();
+      });
+    }
+
+    // Pasang SFX ke semua interaksi secara global (Delegation)
+    document.addEventListener("click", (e) => {
+      const target = e.target;
+
+      // 1. Tap area kerja
+      if (target.closest("#click-pad")) {
+        const is5x = Date.now() < Number(localStorage.getItem("clikiw_x5_active_until") || 0);
+        SFX.tap(is5x);
+        return;
+      }
+
+      // 2. Naik Jabatan
+      if (target.closest("#rt-job-btn") || target.closest("#btn-upgrade-career-exec")) {
+        SFX.levelUp();
+        return;
+      }
+
+      // 3. Aktifkan x5 / Redeem VIP
+      if (target.closest("#x5-trigger-btn") || target.closest("#vip-voucher-btn")) {
+        SFX.powerUp();
+        return;
+      }
+
+      // 4. Buy & Sell Saham
+      if (target.closest("#btn-buy-stock")) {
+        SFX.buy();
+        return;
+      }
+      if (target.closest("#btn-sell-stock")) {
+        SFX.sell();
+        return;
+      }
+
+      // 5. Navigasi & Tombol lainnya
+      if (target.closest("button") || target.closest(".stock-card") || target.closest("#market-news-card")) {
+        SFX.uiClick();
+      }
+    }, true);
+
+    // 3. Hentikan Blink-Blink dengan Mengunci Mutasi Berulang pada Badge & Tombol x5
+    function stabilizeUI() {
+      const badgeEl = document.getElementById("click-level-badge");
+      if (badgeEl && typeof state !== "undefined" && typeof getCareerInfo === "function") {
+        const c = getCareerInfo(state.clickLevel || 1);
+        const exactText = `${c.icon} ${c.title} • +$${c.power.toFixed(2)}/klik`;
+        if (badgeEl.textContent !== exactText) {
+          badgeEl.textContent = exactText;
+        }
+      }
+
+      // Cegah warna tombol x5 berkedip antara hijau & biru saat siap
+      const x5Btn = document.getElementById("x5-trigger-btn");
+      if (x5Btn && !x5Btn.disabled && x5Btn.textContent.includes("Aktifkan")) {
+        if (x5Btn.style.backgroundColor !== "rgb(16, 185, 129)") {
+          x5Btn.style.backgroundColor = "#10b981";
+          x5Btn.style.color = "#ffffff";
+        }
+      }
+    }
+
+    // Override renderAll sekali agar tidak menimpa teks badge karier dengan format lama
+    if (typeof renderAll === "function") {
+      const _cleanRenderAll = renderAll;
+      renderAll = function () {
+        _cleanRenderAll();
+        stabilizeUI();
+      };
+    }
+
+    setInterval(stabilizeUI, 120);
   })();
 </script>
 </body>
