@@ -1076,6 +1076,33 @@
 
     setInterval(stabilizeUI, 120);
   })();
+
+      // ==========================================
+  // 0-DELAY MUTATION BLOCKER (ANTI-BLINK 100%)
+  // ==========================================
+  (function lockCareerBadgeForever() {
+    const badge = document.getElementById("click-level-badge");
+    if (!badge) return;
+
+    function getLockedText() {
+      if (typeof state !== "undefined" && typeof getCareerInfo === "function") {
+        const c = getCareerInfo(state.clickLevel || 1);
+        return `${c.icon} ${c.title} • +$${c.power.toFixed(2)}/klik`;
+      }
+      return badge.textContent;
+    }
+
+    // Intercept langsung di level DOM sebelum browser melakukan repaint!
+    const observer = new MutationObserver(() => {
+      const targetTxt = getLockedText();
+      if (targetTxt && badge.textContent !== targetTxt) {
+        badge.textContent = targetTxt;
+      }
+    });
+
+    observer.observe(badge, { childList: true, characterData: true, subtree: true });
+    badge.textContent = getLockedText();
+  })();
 </script>
 </body>
 </html>
