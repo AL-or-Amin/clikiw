@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Capital Clicker - Stock & Empire</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div>
+        <span class="label-muted">Total Saldo</span>
+        <h1 id="header-balance">$0.00</h1>
+      </div>
+      <div class="income-pill">
+        <span class="dot-live"></span>
+        <span id="header-passive">+$0.00/jam</span>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="content">
+      <!-- TAB 1: EARNING -->
+      <section id="tab-earning" class="tab-view active">
+        <div class="card balance-card">
+          <div class="row-between">
+            <span class="label-muted">Uang Tunai</span>
+            <span class="badge" id="click-level-badge">Level 1 • +$1.00/klik</span>
+          </div>
+          <h2 id="main-balance" class="big-money">$0.00</h2>
+          <div class="divider"></div>
+          <div class="row-between text-sm">
+            <span class="label-muted">Dividen Saham:</span>
+            <span class="text-green" id="earning-dividend-rate">+$0.00 / jam</span>
+          </div>
+        </div>
+
+        <!-- AREA TAP / CLICK -->
+        <div id="click-pad" class="click-pad">
+          <div class="click-circle">
+            <svg viewBox="0 0 24 24" width="38" height="38" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="12" y1="1" x2="12" y2="23"></line>
+              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+            </svg>
+            <span>TAP UNTUK UWANG</span>
+            <small id="click-power-label">+$1.00 setiap tap</small>
+          </div>
+        </div>
+
+        <!-- UPGRADE KLIK SEDERHANA -->
+        <div class="card upgrade-bar">
+          <div>
+            <strong>Upgrade Skill Kerja</strong>
+            <p class="label-muted text-xs">Naikkan pendapatan tiap klik</p>
+          </div>
+          <button id="btn-upgrade-click" class="btn btn-primary">
+            Upgrade ($50)
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 2: INVESTING -->
+      <section id="tab-investing" class="tab-view">
+        <!-- BANNER MARKET NEWS REAL-TIME -->
+        <div class="card" id="market-news-card" style="border-left: 4px solid var(--accent); padding: 11px 14px;">
+        <div class="row-between text-xs mb-4">
+            <span style="font-weight: 700; letter-spacing: 0.4px;" id="news-badge">MARKET NEWS</span>
+            <span class="label-muted" id="news-timer">Update berikutnya: 30s</span>
+        </div>
+        <p id="news-headline" class="text-sm" style="font-weight: 600; line-height: 1.35;">
+            Memuat berita pasar terkini...
+        </p>
+        </div>
+        <!-- BOX PORTFOLIO RINGKASAN -->
+        <div class="card portfolio-summary" id="open-portfolio-btn">
+          <div class="row-between">
+            <span class="label-muted">Nilai Portofolio Saham</span>
+            <span class="link-action">Lihat Portofolio &rsaquo;</span>
+          </div>
+          <div class="portfolio-value-row">
+            <h2 id="port-total-value">$0.00</h2>
+            <span id="port-alltime-pnl" class="pnl-tag neutral">$0.00 (0.00%)</span>
+          </div>
+          <div class="divider"></div>
+          <div class="row-between text-sm">
+            <span class="label-muted">Estimasi Yield / Jam</span>
+            <strong id="port-hourly-yield" class="text-green">+$0.00 / jam</strong>
+          </div>
+        </div>
+
+        <!-- SUB-SWITCHER: MARKET vs PORTFOLIO LIST -->
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-sub="market">Stock Market (18)</button>
+          <button class="sub-tab" data-sub="owned">Saham Saya (<span id="owned-count">0</span>)</button>
+        </div>
+
+        <!-- FILTER / SEARCH -->
+        <div class="filter-row" id="market-filters">
+          <button class="chip active" data-filter="all">Semua</button>
+          <button class="chip" data-filter="high-div">High Dividen</button>
+          <button class="chip" data-filter="mega-cap">Big Cap</button>
+          <button class="chip" data-filter="volatile">Agresif</button>
+        </div>
+
+        <!-- LIST SAHAM -->
+        <div id="stock-list" class="stock-list"></div>
+      </section>
+
+      <!-- TAB 3: PROFILE -->
+      <section id="tab-profile" class="tab-view">
+        <div class="card profile-header-card">
+          <div class="avatar">CE</div>
+          <div>
+            <h3 id="player-title">Investor Pemula</h3>
+            <p class="label-muted text-xs" id="net-worth-label">Total Kekayaan: $0.00</p>
+          </div>
+        </div>
+
+        <!-- AKUN, USERNAME & FIRESTORE ID -->
+        <div class="card">
+          <div class="row-between mb-4">
+            <h4 class="section-title" style="margin:0;">Akun & Cloud Save</h4>
+            <span class="badge text-green" id="cloud-status">Menghubungkan...</span>
+          </div>
+          <div class="row-between" style="margin: 8px 0;">
+            <div>
+              <span class="label-muted text-xs">Username (Pemegang Saham)</span>
+              <div><strong id="profile-usn-text">Player</strong></div>
+            </div>
+            <button id="btn-change-usn" class="btn btn-outline">Ganti USN</button>
+          </div>
+          <div class="divider"></div>
+          <span class="label-muted text-xs">Player ID Unik (Simpan untuk pindah device):</span>
+          <div class="row-between" style="margin-top:6px; gap:8px;">
+            <code id="profile-player-id" style="color:var(--accent); font-weight:700;">LOADING...</code>
+            <button id="btn-copy-uid" class="btn btn-outline">Salin ID</button>
+          </div>
+          <div class="row-between" style="margin-top:8px; gap:8px;">
+            <input type="text" id="input-load-uid" placeholder="Import ID lama..." style="flex:1; background:var(--bg-app); border:1px solid var(--border); color:var(--text-main); padding:8px; border-radius:8px; font-size:0.8rem;" />
+            <button id="btn-load-uid" class="btn btn-primary">Import</button>
+          </div>
+        </div>
+
+        <!-- STATISTIK PENDAPATAN -->
+        <div class="card">
+          <h4 class="section-title">Statistik Pendapatan</h4>
+          <div class="stat-grid">
+            <div class="stat-box">
+              <span class="label-muted text-xs">Dari Klik / Kerja</span>
+              <strong id="stat-click-earned">$0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="label-muted text-xs">Dari Dividen Investasi</span>
+              <strong id="stat-div-earned" class="text-green">$0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="label-muted text-xs">Profit Jual Saham</span>
+              <strong id="stat-trade-profit">$0.00</strong>
+            </div>
+            <div class="stat-box">
+              <span class="label-muted text-xs">Total Tap Dilakukan</span>
+              <strong id="stat-total-taps">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- PENGATURAN TAMPILAN & DATA -->
+        <div class="card">
+          <h4 class="section-title">Pengaturan</h4>
+          <div class="setting-row">
+            <div>
+              <strong>Tema Aplikasi</strong>
+              <p class="label-muted text-xs">Ganti tampilan terang atau gelap</p>
+            </div>
+            <button id="btn-toggle-theme" class="btn btn-outline">Mode Terang</button>
+          </div>
+          <div class="divider"></div>
+          <div class="setting-row">
+            <div>
+              <strong>Simulasi Bot Kompetitor</strong>
+              <p class="label-muted text-xs">Bot ikut rebutan beli/jual saham pasar</p>
+            </div>
+            <button id="btn-toggle-bots" class="btn btn-outline">Aktif</button>
+          </div>
+          <div class="divider"></div>
+          <div class="setting-row">
+            <div>
+              <strong>Reset Progress</strong>
+              <p class="label-muted text-xs">Hapus save data dan ulang dari awal</p>
+            </div>
+            <button id="btn-reset-game" class="btn btn-danger">Reset</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION (ICON + TEXT) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-target="tab-earning">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+          <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+          <circle cx="12" cy="12" r="2"></circle>
+          <path d="M6 12h.01M18 12h.01"></path>
+        </svg>
+        <span>Earning</span>
+      </button>
+
+      <button class="nav-item" data-target="tab-investing">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+          <polyline points="16 7 22 7 22 13"></polyline>
+        </svg>
+        <span>Investing</span>
+      </button>
+
+      <button class="nav-item" data-target="tab-profile">
+        <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL DETAIL SAHAM & TRADING -->
+  <div id="stock-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <div class="row-center gap-8">
+            <h3 id="modal-ticker">INTC</h3>
+            <span id="modal-style-tag" class="badge">Stabil</span>
+          </div>
+          <p id="modal-company-name" class="label-muted text-xs">Intel Corporation</p>
+        </div>
+        <button id="close-modal-btn" class="icon-close">&times;</button>
+      </div>
+
+      <!-- HARGA & PERUBAHAN -->
+      <div class="modal-price-box">
+        <div>
+          <h2 id="modal-price">$0.00</h2>
+          <span id="modal-price-change" class="text-xs">+0.00%</span>
+        </div>
+        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+          <div class="chart-toggle">
+            <button id="btn-chart-line" class="chart-btn active">Line</button>
+            <button id="btn-chart-candle" class="chart-btn">Candle</button>
+          </div>
+          <div class="chart-toggle" id="tf-toggle">
+            <button class="chart-btn active" data-tf="1m">1M</button>
+            <button class="chart-btn" data-tf="15m">15M</button>
+            <button class="chart-btn" data-tf="1h">1H</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANVAS CHART -->
+      <div class="chart-wrapper">
+        <canvas id="stock-chart" width="360" height="170"></canvas>
+      </div>
+
+      <!-- INFO PERUSAHAAN & KEPEMILIKAN -->
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="label-muted text-xs">Market Cap</span>
+          <strong id="modal-mcap">$0</strong>
+        </div>
+        <div class="info-item">
+          <span class="label-muted text-xs">Dividen / Jam</span>
+          <strong id="modal-div-yield" class="text-green">0%</strong>
+        </div>
+        <div class="info-item">
+          <span class="label-muted text-xs">Tersedia di Pasar</span>
+          <strong id="modal-avail-shares">0 lbr</strong>
+        </div>
+        <div class="info-item">
+          <span class="label-muted text-xs">Dikuasai Kompetitor</span>
+          <strong id="modal-bot-shares">0 lbr</strong>
+        </div>
+      </div>
+
+      <!-- POSISI PLAYER DI SAHAM INI -->
+      <div class="my-position-box">
+        <div class="row-between text-xs">
+          <span class="label-muted">Kepemilikan Anda</span>
+          <strong id="modal-own-percent">0.00% dari Perusahaan</strong>
+        </div>
+        <div class="progress-track">
+          <div id="modal-own-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <div class="row-between text-xs mt-6">
+          <span>Lembar: <strong id="modal-own-shares">0</strong></span>
+          <span>Nilai: <strong id="modal-own-value">$0.00</strong></span>
+          <span>Dividen: <strong id="modal-own-div" class="text-green">+$0.00/jam</strong></span>
+        </div>
+        <div class="divider" style="margin:8px 0;"></div>
+        <div class="row-between text-xs">
+          <span>Avg Buy: <strong id="modal-own-avg">$0.00</strong></span>
+          <span>Day H/L: <strong id="modal-day-hl">$0 / $0</strong></span>
+          <span>P&L: <strong id="modal-own-pnl">$0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- PEMEGANG SAHAM TERATAS (FIRESTORE) -->
+      <div class="my-position-box">
+        <div class="row-between text-xs mb-4">
+          <span class="label-muted">Pemegang Saham Teratas</span>
+          <span class="badge">Username</span>
+        </div>
+        <div id="modal-top-holders" class="text-xs" style="display:flex; flex-direction:column; gap:4px; margin-top:6px;"></div>
+      </div>
+
+      <!-- KONTROL BELI / JUAL -->
+      <div class="trade-controls">
+        <div class="row-between text-xs mb-4">
+          <span class="label-muted">Jumlah Lembar:</span>
+          <div class="quick-qty">
+            <button data-qty="1">1</button>
+            <button data-qty="10">10</button>
+            <button data-qty="100">100</button>
+            <button data-qty="max">MAX</button>
+          </div>
+        </div>
+        <input type="number" id="trade-qty-input" min="1" value="1" />
+        <div class="trade-buttons">
+          <button id="btn-buy-stock" class="btn btn-buy">Buy ($0.00)</button>
+          <button id="btn-sell-stock" class="btn btn-sell">Sell ($0.00)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="script.js"></script>
+  <script>
+  // ==========================================
+  // VIP REDEEM CODE & EVENT X5 (30 DETIK) - STANDALONE
+  // ==========================================
+  window.addEventListener("DOMContentLoaded", () => {
+    const BUILTIN_VIPS = ["VIP2026", "SULTAN5X", "MEMBERPRO", "CLIKIWVIP"];
+    const CD_DURATION = 120000; // Cooldown 2 menit untuk Non-Member
+
+    let vipActive = localStorage.getItem("clikiw_vip_status") === "1";
+    let boostEnd = 0;
+    let cdEnd = 0;
+
+    // 1. Suntikkan Kotak Redeem Code ke Tab Profile
+    const profileTab = document.getElementById("tab-profile");
+    if (profileTab && !document.getElementById("vip-redeem-box")) {
+      const vipBox = document.createElement("div");
+      vipBox.id = "vip-redeem-box";
+      vipBox.className = "card";
+      vipBox.innerHTML = `
+        <div class="row-between mb-4">
+          <h4 class="section-title" style="margin:0;">👑 VIP Member & Redeem</h4>
+          <span class="badge" id="vip-tag-ui">Non-Member</span>
+        </div>
+        <p class="label-muted text-xs mb-8" id="vip-desc-ui">
+          Masukkan kode dari Admin (misal: <strong>MEMBER</strong>) untuk membuka kotak Uang VIP & <strong>x5 Klik Tanpa Cooldown</strong>.
+        </p>
+        <div class="row-between" id="vip-input-row" style="gap:8px;">
+          <input type="text" id="vip-voucher-field" placeholder="Ketik kode voucher..." style="flex:1; background:var(--bg-app); border:1px solid var(--border); color:var(--text-main); padding:8px 10px; border-radius:8px; font-size:0.82rem; text-transform:uppercase;" />
+          <button id="vip-voucher-btn" class="btn btn-primary">Redeem</button>
+        </div>
+      `;
+      const firstCard = profileTab.firstElementChild;
+      if (firstCard && firstCard.nextSibling) {
+        profileTab.insertBefore(vipBox, firstCard.nextSibling);
+      } else {
+        profileTab.prepend(vipBox);
+      }
+    }
+
+    // 2. Suntikkan Tombol Event x5 (30 Detik) ke Tab Earning
+    const earningTab = document.getElementById("tab-earning");
+    const balCard = earningTab?.querySelector(".balance-card");
+    if (earningTab && balCard && !document.getElementById("x5-event-box")) {
+      const x5Box = document.createElement("div");
+      x5Box.id = "x5-event-box";
+      x5Box.className = "card";
+      x5Box.style.padding = "10px 14px";
+      x5Box.innerHTML = `
+        <div class="row-between" style="gap:10px;">
+          <div>
+            <div class="row-center gap-8">
+              <strong style="font-size:0.86rem;">⚡ x5 Pendapatan (30 Detik)</strong>
+              <span class="badge" id="x5-badge-ui">SIAP</span>
+            </div>
+            <p class="label-muted text-xs" id="x5-sub-ui" style="margin-top:2px;">
+              Aktifkan x5 selama 30 detik (Non-Member cooldown 2 menit)
+            </p>
+          </div>
+          <button id="x5-trigger-btn" class="btn btn-primary">Aktifkan x5</button>
+        </div>
+      `;
+      balCard.insertAdjacentElement("afterend", x5Box);
+    }
+
+    // 3. Logika Redeem Voucher (Cek kode bawaan + Firestore redeem_codes)
+    document.getElementById("vip-voucher-btn")?.addEventListener("click", async () => {
+      const field = document.getElementById("vip-voucher-field");
+      const code = (field?.value || "").trim().toUpperCase();
+      if (!code) return;
+
+      let ok = BUILTIN_VIPS.includes(code);
+
+      if (!ok && typeof fsReady !== "undefined" && fsReady && firestore && fsOps) {
+        try {
+          const ref = fsOps.doc(firestore, "redeem_codes", code);
+          const snap = await fsOps.getDoc(ref);
+          if (snap.exists()) {
+            const d = snap.data();
+            const maxU = Number(d.maxUses || 1);
+            const usedU = Number(d.usedCount || 0);
+            if (d.active !== false && usedU < maxU) {
+              ok = true;
+              await fsOps.updateDoc(ref, { usedCount: usedU + 1 });
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!ok) {
+        alert("Kode redeem tidak valid atau kuota sudah habis!");
+        return;
+      }
+
+      vipActive = true;
+      localStorage.setItem("clikiw_vip_status", "1");
+      if (typeof state !== "undefined") {
+        state.isMember = true;
+        if (typeof saveGame === "function") saveGame();
+      }
+      if (typeof fsReady !== "undefined" && fsReady && firestore && fsOps && typeof state !== "undefined") {
+        try {
+          await fsOps.setDoc(fsOps.doc(firestore, "players", state.playerId), { isMember: true }, { merge: true });
+        } catch (e) {}
+      }
+
+      field.value = "";
+      syncVIPUI();
+      alert("Selamat! Status VIP MEMBER aktif!");
+    });
+
+    // 4. Logika Tombol x5 (30 Detik)
+    document.getElementById("x5-trigger-btn")?.addEventListener("click", () => {
+      const now = Date.now();
+      if (now < boostEnd) return;
+      if (!vipActive && now < cdEnd) {
+        const sisa = Math.ceil((cdEnd - now) / 1000);
+        alert(`Tunggu cooldown ${sisa} detik lagi, atau aktifkan VIP Member agar tanpa cooldown!`);
+        return;
+      }
+      boostEnd = now + 30000;
+      if (!vipActive) {
+        cdEnd = boostEnd + CD_DURATION;
+      }
+      syncVIPUI();
+    });
+
+    // 5. Bonus +4x ekstra tiap tap saat x5 aktif (1x bawaan + 4x ekstra = 5x total)
+    document.getElementById("click-pad")?.addEventListener("click", () => {
+      if (Date.now() < boostEnd && typeof state !== "undefined") {
+        const extra = +(state.clickPower * 4).toFixed(2);
+        state.cash += extra;
+        state.earnedFromClicks += extra;
+        if (typeof renderAll === "function") renderAll();
+      }
+    });
+
+    // 6. Sinkronisasi tampilan VIP & Timer setiap 250ms
+    function syncVIPUI() {
+      if (typeof state !== "undefined" && state.isMember) vipActive = true;
+
+      const now = Date.now();
+      const is5x = now < boostEnd;
+      const isCd = !vipActive && !is5x && now < cdEnd;
+
+      const vipTag = document.getElementById("vip-tag-ui");
+      const vipDesc = document.getElementById("vip-desc-ui");
+      const vipRow = document.getElementById("vip-input-row");
+      const vipBox = document.getElementById("vip-redeem-box");
+
+      if (vipActive && vipTag && vipDesc && vipRow && vipBox) {
+        vipTag.textContent = "👑 VIP AKTIF";
+        vipTag.style.background = "rgba(245,158,11,0.2)";
+        vipTag.style.color = "#f59e0b";
+        vipTag.style.borderColor = "#f59e0b";
+        vipDesc.innerHTML = "Status <strong>VIP Member</strong> aktif: Kotak Uang VIP & <strong>x5 Klik Tanpa Cooldown!</strong>";
+        vipRow.style.display = "none";
+        vipBox.style.borderColor = "#f59e0b";
+      }
+
+      if (balCard && vipActive) {
+        balCard.style.border = is5x ? "1.5px solid #f59e0b" : "1px solid rgba(245,158,11,0.6)";
+        balCard.style.background = is5x
+          ? "linear-gradient(135deg, rgba(245,158,11,0.25), rgba(16,185,129,0.12), var(--bg-card))"
+          : "linear-gradient(135deg, rgba(245,158,11,0.15), rgba(59,130,246,0.08), var(--bg-card))";
+        balCard.style.boxShadow = "0 4px 18px rgba(245,158,11,0.18)";
+      }
+
+      const x5Badge = document.getElementById("x5-badge-ui");
+      const x5Sub = document.getElementById("x5-sub-ui");
+      const x5Btn = document.getElementById("x5-trigger-btn");
+
+      if (x5Badge && x5Sub && x5Btn) {
+        if (is5x) {
+          const s = Math.ceil((boostEnd - now) / 1000);
+          x5Badge.textContent = `AKTIF • ${s}s`;
+          x5Badge.style.background = "#f59e0b";
+          x5Badge.style.color = "#000";
+          x5Sub.innerHTML = `<strong style="color:#f59e0b;">Pendapatan klik x5 lipat aktif!</strong>`;
+          x5Btn.textContent = `${s}s`;
+          x5Btn.disabled = true;
+        } else if (isCd) {
+          const s = Math.ceil((cdEnd - now) / 1000);
+          x5Badge.textContent = `COOLDOWN • ${s}s`;
+          x5Badge.style.background = "";
+          x5Badge.style.color = "";
+          x5Sub.textContent = `Tunggu ${s}s (Redeem VIP di Profile agar tanpa jeda)`;
+          x5Btn.textContent = `Tunggu (${s}s)`;
+          x5Btn.disabled = true;
+        } else {
+          x5Badge.textContent = vipActive ? "VIP • NO CD" : "SIAP (CD 2M)";
+          x5Badge.style.background = "";
+          x5Badge.style.color = "#10b981";
+          x5Sub.textContent = vipActive
+            ? "VIP Mode: Aktifkan x5 selama 30 detik tanpa cooldown!"
+            : "Gratis x5 selama 30 detik (Cooldown 2 menit)";
+          x5Btn.textContent = "Aktifkan x5";
+          x5Btn.style.background = "#10b981";
+          x5Btn.disabled = false;
+        }
+      }
+    }
+
+    syncVIPUI();
+    setInterval(syncVIPUI, 250);
+  });
+
+    // ==========================================
+  // REAL-TIME LISTENER STATUS VIP (AUTO REVOKE DARI ADMIN)
+  // ==========================================
+  (function watchAdminVIPSync() {
+    const waitCloud = setInterval(() => {
+      if (typeof fsReady !== "undefined" && fsReady && firestore && fsOps && typeof state !== "undefined" && state.playerId) {
+        clearInterval(waitCloud);
+        fsOps.onSnapshot(fsOps.doc(firestore, "players", state.playerId), (snap) => {
+          if (!snap.exists()) return;
+          const d = snap.data();
+
+          if (d.isMember === true) {
+            state.isMember = true;
+            localStorage.setItem("clikiw_vip_status", "1");
+          } else if (d.isMember === false) {
+            state.isMember = false;
+            localStorage.removeItem("clikiw_vip_status");
+            // Reset tampilan kotak uang tunai & form redeem
+            const balCard = document.querySelector("#tab-earning .balance-card");
+            if (balCard) {
+              balCard.style.border = "";
+              balCard.style.background = "";
+              balCard.style.boxShadow = "";
+            }
+            const vipTag = document.getElementById("vip-tag-ui");
+            const vipDesc = document.getElementById("vip-desc-ui");
+            const vipRow = document.getElementById("vip-input-row");
+            const vipBox = document.getElementById("vip-redeem-box");
+            if (vipTag && vipDesc && vipRow && vipBox) {
+              vipTag.textContent = "Non-Member";
+              vipTag.style.background = "";
+              vipTag.style.color = "";
+              vipTag.style.borderColor = "";
+              vipDesc.innerHTML = "Masukkan kode dari Admin untuk membuka kotak Uang VIP & <strong>x5 Klik Tanpa Cooldown</strong>.";
+              vipRow.style.display = "flex";
+              vipBox.style.borderColor = "";
+            }
+          }
+        });
+      }
+    }, 400);
+  })();
+
+   // ==========================================
+  // FIX PERSISTENT COOLDOWN X5 & INSTANT CAREER UPGRADE
+  // ==========================================
+  window.addEventListener("DOMContentLoaded", () => {
+    const KEY_BOOST_END = "clikiw_x5_active_until";
+    const KEY_CD_END = "clikiw_x5_cooldown_until";
+    const CD_MS = 120000; // 2 menit cooldown Non-Member
+
+    // 1. Ganti tombol x5 agar selalu membaca & menyimpan timestamp ke localStorage + Firestore
+    const oldX5Btn = document.getElementById("x5-trigger-btn");
+    if (oldX5Btn) {
+      const freshX5Btn = oldX5Btn.cloneNode(true);
+      oldX5Btn.parentNode.replaceChild(freshX5Btn, oldX5Btn);
+
+      freshX5Btn.addEventListener("click", async () => {
+        const now = Date.now();
+        const isVip = localStorage.getItem("clikiw_vip_status") === "1" || (typeof state !== "undefined" && state.isMember);
+        const savedBoostEnd = Number(localStorage.getItem(KEY_BOOST_END) || 0);
+        const savedCdEnd = Number(localStorage.getItem(KEY_CD_END) || 0);
+
+        if (now < savedBoostEnd) return;
+        if (!isVip && now < savedCdEnd) {
+          const sisa = Math.ceil((savedCdEnd - now) / 1000);
+          alert(`Sedang cooldown ${sisa} detik! Aktifkan VIP Member di Profile agar tanpa jeda.`);
+          return;
+        }
+
+        const nextBoostEnd = now + 30000;
+        const nextCdEnd = isVip ? 0 : nextBoostEnd + CD_MS;
+
+        localStorage.setItem(KEY_BOOST_END, String(nextBoostEnd));
+        localStorage.setItem(KEY_CD_END, String(nextCdEnd));
+
+        if (typeof fsReady !== "undefined" && fsReady && firestore && fsOps && typeof state !== "undefined" && state.playerId) {
+          try {
+            await fsOps.setDoc(fsOps.doc(firestore, "players", state.playerId), {
+              x5BoostEnd: nextBoostEnd,
+              x5CooldownEnd: nextCdEnd
+            }, { merge: true });
+          } catch (e) {}
+        }
+
+        updatePersistentX5UI();
+      });
+    }
+
+    // 2. Pastikan ekstra +4x klik membaca KEY_BOOST_END dari localStorage
+    const pad = document.getElementById("click-pad");
+    if (pad) {
+      pad.addEventListener("click", () => {
+        const now = Date.now();
+        const activeEnd = Number(localStorage.getItem(KEY_BOOST_END) || 0);
+        if (now < activeEnd && typeof state !== "undefined") {
+          const extra = +(state.clickPower * 4).toFixed(2);
+          state.cash += extra;
+          state.earnedFromClicks += extra;
+          if (typeof renderAll === "function") renderAll();
+        }
+      });
+    }
+
+    function updatePersistentX5UI() {
+      const now = Date.now();
+      const isVip = localStorage.getItem("clikiw_vip_status") === "1" || (typeof state !== "undefined" && state.isMember);
+      const activeEnd = Number(localStorage.getItem(KEY_BOOST_END) || 0);
+      const cdEnd = isVip ? 0 : Number(localStorage.getItem(KEY_CD_END) || 0);
+
+      const is5x = now < activeEnd;
+      const isCd = !isVip && !is5x && now < cdEnd;
+
+      const x5Badge = document.getElementById("x5-badge-ui");
+      const x5Sub = document.getElementById("x5-sub-ui");
+      const x5Btn = document.getElementById("x5-trigger-btn");
+      const powerLabel = document.getElementById("click-power-label");
+
+      if (x5Badge && x5Sub && x5Btn) {
+        if (is5x) {
+          const s = Math.ceil((activeEnd - now) / 1000);
+          x5Badge.textContent = `AKTIF • ${s}s`;
+          x5Badge.style.background = isVip ? "#f59e0b" : "var(--accent)";
+          x5Badge.style.color = isVip ? "#000" : "#fff";
+          x5Sub.innerHTML = `<strong style="color:${isVip ? "#f59e0b" : "var(--accent)"};">Pendapatan klik x5 lipat aktif!</strong>`;
+          x5Btn.textContent = `${s}s`;
+          x5Btn.style.background = isVip ? "#f59e0b" : "var(--accent)";
+          x5Btn.style.color = isVip ? "#000" : "#fff";
+          x5Btn.disabled = true;
+        } else if (isCd) {
+          const s = Math.ceil((cdEnd - now) / 1000);
+          x5Badge.textContent = `COOLDOWN • ${s}s`;
+          x5Badge.style.background = "var(--bg-elevated)";
+          x5Badge.style.color = "var(--text-muted)";
+          x5Sub.textContent = `Tunggu ${s}s (Redeem VIP di Profile agar tanpa jeda)`;
+          x5Btn.textContent = `Tunggu (${s}s)`;
+          x5Btn.style.background = "var(--bg-elevated)";
+          x5Btn.style.color = "var(--text-muted)";
+          x5Btn.disabled = true;
+        } else {
+          x5Badge.textContent = isVip ? "VIP • NO CD" : "SIAP (CD 2M)";
+          x5Badge.style.background = "";
+          x5Badge.style.color = "#10b981";
+          x5Sub.textContent = isVip
+            ? "VIP Mode: Aktifkan x5 selama 30 detik tanpa cooldown!"
+            : "Gratis x5 selama 30 detik (Cooldown 2 menit)";
+          x5Btn.textContent = "Aktifkan x5";
+          x5Btn.style.background = "#10b981";
+          x5Btn.style.color = "#fff";
+          x5Btn.disabled = false;
+        }
+      }
+
+      if (powerLabel && typeof state !== "undefined") {
+        const mult = is5x ? 5 : 1;
+        powerLabel.innerHTML = is5x
+          ? `<strong style="color:${isVip ? "#f59e0b" : "var(--accent)"};">⚡ +${fmtMoney(state.clickPower * mult)} setiap tap (x5!)</strong>`
+          : `+${fmtMoney(state.clickPower)} setiap tap`;
+      }
+    }
+
+    // 3. Event Delegation untuk Naik Jabatan -> 100% Instan Tanpa Refresh!
+    document.getElementById("tab-earning")?.addEventListener("click", (e) => {
+      const btn = e.target.closest("#btn-upgrade-career-exec");
+      if (!btn || typeof state === "undefined" || typeof getUpgradeCost !== "function") return;
+
+      e.stopImmediatePropagation();
+      const cost = getUpgradeCost();
+      if (state.cash < cost) return;
+
+      state.cash = +(state.cash - cost).toFixed(4);
+      state.clickLevel += 1;
+      if (typeof getCareerInfo === "function") {
+        state.clickPower = getCareerInfo(state.clickLevel).power;
+      }
+
+      if (typeof saveGame === "function") saveGame();
+      if (typeof renderAll === "function") renderAll();
+      updatePersistentX5UI();
+      if (typeof syncToFirestore === "function") syncToFirestore();
+    }, true);
+
+    // Sinkronkan cooldown dari Firestore saat buka di tab/browser lain
+    const waitFsCd = setInterval(async () => {
+      if (typeof fsReady !== "undefined" && fsReady && firestore && fsOps && typeof state !== "undefined" && state.playerId) {
+        clearInterval(waitFsCd);
+        try {
+          const snap = await fsOps.getDoc(fsOps.doc(firestore, "players", state.playerId));
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.x5BoostEnd && d.x5BoostEnd > Number(localStorage.getItem(KEY_BOOST_END) || 0)) {
+              localStorage.setItem(KEY_BOOST_END, String(d.x5BoostEnd));
+            }
+            if (d.x5CooldownEnd && d.x5CooldownEnd > Number(localStorage.getItem(KEY_CD_END) || 0)) {
+              localStorage.setItem(KEY_CD_END, String(d.x5CooldownEnd));
+            }
+          }
+        } catch (e) {}
+      }
+    }, 300);
+
+    updatePersistentX5UI();
+    setInterval(updatePersistentX5UI, 250);
+  });
+
+  // ==========================================
+  // FIX REALTIME CAREER LEVEL & PROGRESS BAR (100% INSTANT)
+  // ==========================================
+  (function forceRealtimeCareerUI() {
+    const JOBS = [
+      { level: 1,  title: "Kurir Paket Harian",        icon: "📦", power: 0.25, cost: 65 },
+      { level: 2,  title: "Barista Kedai Kopi",        icon: "☕", power: 0.50, cost: 180 },
+      { level: 3,  title: "Staff Administrasi",        icon: "📋", power: 1.00, cost: 480 },
+      { level: 4,  title: "Sales Executive",           icon: "💼", power: 2.00, cost: 1250 },
+      { level: 5,  title: "Junior Web Developer",      icon: "💻", power: 4.00, cost: 3200 },
+      { level: 6,  title: "Data Analyst",              icon: "📊", power: 7.50, cost: 8500 },
+      { level: 7,  title: "Senior Software Engineer",  icon: "⚙️", power: 14.00, cost: 22000 },
+      { level: 8,  title: "Product Manager",           icon: "🚀", power: 26.00, cost: 58000 },
+      { level: 9,  title: "Investment Banker",         icon: "🏦", power: 48.00, cost: 150000 },
+      { level: 10, title: "Hedge Fund Trader",         icon: "📈", power: 90.00, cost: 400000 },
+      { level: 11, title: "VP of Global Finance",      icon: "🏛️", power: 165.00, cost: 1100000 },
+      { level: 12, title: "Managing Director",         icon: "👑", power: 300.00, cost: 3000000 }
+    ];
+
+    function getJob(lvl) {
+      const idx = Math.min(JOBS.length - 1, Math.max(0, lvl - 1));
+      if (lvl <= JOBS.length) {
+        return { ...JOBS[idx], next: JOBS[idx + 1] || null };
+      }
+      const extra = lvl - JOBS.length;
+      return {
+        level: lvl,
+        title: `Managing Director Tier ${extra + 1}`,
+        icon: "👑",
+        power: +(300 * Math.pow(1.35, extra)).toFixed(2),
+        cost: Math.floor(3000000 * Math.pow(2.2, extra)),
+        next: {
+          title: `Managing Director Tier ${extra + 2}`,
+          power: +(300 * Math.pow(1.35, extra + 1)).toFixed(2)
+        }
+      };
+    }
+
+    function shortMoney(n) {
+      if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      return "$" + Number(n || 0).toFixed(2);
+    }
+
+    // Bangun ulang isi kartu jabatan sekali saja agar tidak berkedip saat diklik
+    function ensureCleanCareerCard() {
+      const bar = document.querySelector("#tab-earning .upgrade-bar");
+      if (!bar || bar.dataset.cleanCareer === "1") return;
+      bar.dataset.cleanCareer = "1";
+      bar.style.flexDirection = "column";
+      bar.style.alignItems = "stretch";
+      bar.style.gap = "10px";
+
+      bar.innerHTML = `
+        <div class="row-between">
+          <div class="row-center gap-8">
+            <div id="rt-job-icon" style="width:40px; height:40px; border-radius:10px; background:var(--bg-elevated); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:1.25rem;">📦</div>
+            <div>
+              <div class="row-center gap-8">
+                <strong id="rt-job-title" style="font-size:0.9rem;">Kurir Paket Harian</strong>
+                <span class="badge" id="rt-job-lvl">Lv.1</span>
+              </div>
+              <p class="label-muted text-xs" id="rt-job-next" style="margin-top:2px;">Promosi berikutnya...</p>
+            </div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-app); height:7px; border-radius:999px; overflow:hidden; border:1px solid var(--border);">
+          <div id="rt-job-bar" style="height:100%; width:0%; background:var(--accent); transition:width 0.15s ease;"></div>
+        </div>
+
+        <div class="row-between">
+          <span class="label-muted text-xs" id="rt-job-pct">Tabungan Promosi: 0%</span>
+          <button id="rt-job-btn" class="btn btn-primary" disabled>Butuh $65.00</button>
+        </div>
+      `;
+
+      // Pasang event listener sekali secara permanen
+      document.getElementById("rt-job-btn").addEventListener("click", () => {
+        if (typeof state === "undefined") return;
+        const job = getJob(state.clickLevel || 1);
+        if (state.cash < job.cost) return;
+
+        state.cash = +(state.cash - job.cost).toFixed(4);
+        state.clickLevel = (state.clickLevel || 1) + 1;
+        state.clickPower = getJob(state.clickLevel).power;
+
+        if (typeof saveGame === "function") saveGame();
+        if (typeof renderAll === "function") renderAll();
+        syncCareerRealtime();
+        if (typeof syncToFirestore === "function") syncToFirestore();
+      });
+    }
+
+    // Update angka, level, dan lebar bar biru setiap 100ms tanpa membongkar tombolnya
+    function syncCareerRealtime() {
+      if (typeof state === "undefined") return;
+      ensureCleanCareerCard();
+
+      const lvl = state.clickLevel || 1;
+      const job = getJob(lvl);
+      state.clickPower = job.power;
+
+      const pct = Math.min(100, Math.max(0, (state.cash / job.cost) * 100));
+      const canBuy = state.cash >= job.cost;
+
+      const iconEl = document.getElementById("rt-job-icon");
+      const titleEl = document.getElementById("rt-job-title");
+      const lvlEl = document.getElementById("rt-job-lvl");
+      const nextEl = document.getElementById("rt-job-next");
+      const barEl = document.getElementById("rt-job-bar");
+      const pctEl = document.getElementById("rt-job-pct");
+      const btnEl = document.getElementById("rt-job-btn");
+      const topBadge = document.getElementById("click-level-badge");
+
+      if (iconEl) iconEl.textContent = job.icon;
+      if (titleEl) titleEl.textContent = job.title;
+      if (lvlEl) lvlEl.textContent = `Lv.${lvl}`;
+      if (nextEl) {
+        nextEl.innerHTML = job.next
+          ? `Promosi: <strong>${job.next.title}</strong> (+$${job.next.power.toFixed(2)}/tap)`
+          : `Jabatan Puncak • +$${job.power.toFixed(2)}/tap`;
+      }
+      if (barEl) {
+        barEl.style.width = `${pct.toFixed(1)}%`;
+        barEl.style.background = canBuy ? "var(--green)" : "var(--accent)";
+      }
+      if (pctEl) {
+        pctEl.textContent = `Tabungan Promosi: ${pct.toFixed(1)}%`;
+      }
+      if (btnEl) {
+        btnEl.disabled = !canBuy;
+        btnEl.textContent = canBuy ? `Naik Jabatan (${shortMoney(job.cost)})` : `Butuh ${shortMoney(job.cost)}`;
+      }
+      if (topBadge) {
+        topBadge.textContent = `${job.icon} ${job.title} • +$${job.power.toFixed(2)}/klik`;
+      }
+    }
+
+    // Pastikan tombol yang dirender oleh script.js lama tidak menimpa kartu ini
+    setInterval(syncCareerRealtime, 100);
+  })();
+</script>
+</body>
+</html>
